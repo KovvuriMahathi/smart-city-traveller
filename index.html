@@ -1,0 +1,849 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart City Traveller</title>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+        body {
+            box-sizing: border-box;
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .category-card:hover {
+            transform: translateY(-4px);
+            transition: transform 0.3s ease;
+        }
+        .place-card:hover {
+            transform: scale(1.02);
+            transition: transform 0.2s ease;
+        }
+        .weather-gradient {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .glass-effect {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.95);
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+ </head>
+ <body class="min-h-full bg-gradient-to-br from-blue-50 to-indigo-100">
+  <div id="app" class="min-h-full"><!-- Home Page -->
+   <div id="homePage" class="fade-in">
+    <div class="min-h-full flex items-center justify-center p-4 bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
+     <div class="bg-white rounded-3xl shadow-2xl p-10 w-full max-w-lg border border-gray-100">
+      <div class="text-center mb-10">
+       <div class="w-20 h-20 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg"><span class="text-3xl text-white">🏙️</span>
+       </div>
+       <h1 id="appTitle" class="text-4xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent mb-3">Smart City Traveller</h1>
+       <p id="welcomeMessage" class="text-gray-600 text-lg">Discover amazing places around you</p>
+       <div class="w-16 h-1 bg-gradient-to-r from-blue-500 to-indigo-500 mx-auto mt-4 rounded-full"></div>
+      </div>
+      <form id="registrationForm" class="space-y-8">
+       <div class="space-y-6">
+        <div><label for="name" class="block text-sm font-semibold text-gray-700 mb-3">Full Name</label> <input type="text" id="name" required class="w-full px-5 py-4 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition duration-200 text-gray-800 placeholder-gray-400" placeholder="Enter your full name">
+        </div>
+        <div><label for="phone" class="block text-sm font-semibold text-gray-700 mb-3">Phone Number</label> <input type="tel" id="phone" required class="w-full px-5 py-4 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition duration-200 text-gray-800 placeholder-gray-400" placeholder="+91 98765 43210">
+        </div>
+       </div><button type="submit" id="sendOtpBtn" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold py-4 px-6 rounded-xl transition duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl"> <span class="flex items-center justify-center">
+         <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+         </svg> Send OTP </span> </button>
+      </form>
+     </div>
+    </div>
+   </div><!-- OTP Verification Page -->
+   <div id="otpPage" class="hidden fade-in">
+    <div class="min-h-full flex items-center justify-center p-4 bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
+     <div class="bg-white rounded-3xl shadow-2xl p-10 w-full max-w-lg border border-gray-100">
+      <div class="text-center mb-10">
+       <div class="w-20 h-20 bg-gradient-to-br from-green-500 to-emerald-600 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg"><span class="text-3xl text-white">📱</span>
+       </div>
+       <h2 class="text-3xl font-bold bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent mb-3">Verify Phone Number</h2>
+       <p id="otpMessage" class="text-gray-600 text-lg">Enter the 6-digit code sent to your phone</p>
+       <p id="phoneDisplay" class="text-sm text-blue-600 mt-2 font-medium"></p>
+       <div class="w-16 h-1 bg-gradient-to-r from-green-500 to-emerald-500 mx-auto mt-4 rounded-full"></div>
+      </div>
+      <form id="otpForm" class="space-y-8">
+       <div><label for="otp" class="block text-sm font-semibold text-gray-700 mb-3">OTP Code</label> <input type="text" id="otp" required maxlength="6" class="w-full px-5 py-4 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-green-500 text-center text-2xl tracking-widest font-bold transition duration-200" placeholder="000000">
+       </div><button type="submit" id="verifyOtpBtn" class="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-bold py-4 px-6 rounded-xl transition duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl"> <span class="flex items-center justify-center">
+         <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+         </svg> Verify OTP </span> </button> <button type="button" id="resendOtpBtn" class="w-full bg-gradient-to-r from-gray-100 to-gray-200 hover:from-gray-200 hover:to-gray-300 text-gray-700 font-semibold py-3 px-6 rounded-xl transition duration-200"> Resend OTP </button>
+      </form>
+     </div>
+    </div>
+   </div><!-- Location Detection Page -->
+   <div id="locationPage" class="hidden fade-in">
+    <div class="min-h-full flex items-center justify-center p-4 bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
+     <div class="bg-white rounded-3xl shadow-2xl p-10 w-full max-w-lg border border-gray-100">
+      <div class="text-center mb-10">
+       <div class="w-20 h-20 bg-gradient-to-br from-green-500 to-emerald-600 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg"><span class="text-3xl text-white">📍</span>
+       </div>
+       <h2 class="text-3xl font-bold bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent mb-3">Enable Location Access</h2>
+       <p class="text-gray-600 text-lg">We'll find amazing places within 100km of your location</p>
+       <div class="w-16 h-1 bg-gradient-to-r from-green-500 to-emerald-500 mx-auto mt-4 rounded-full"></div>
+      </div>
+      <div class="space-y-6">
+       <div class="bg-gradient-to-r from-blue-50 to-indigo-50 p-6 rounded-2xl border border-blue-100">
+        <div class="flex items-center space-x-4">
+         <div class="text-2xl">
+          🎯
+         </div>
+         <div>
+          <h3 class="font-semibold text-gray-800">Precise Location Detection</h3>
+          <p class="text-sm text-gray-600">Find places exactly within 100km radius</p>
+         </div>
+        </div>
+       </div>
+       <div class="bg-gradient-to-r from-green-50 to-emerald-50 p-6 rounded-2xl border border-green-100">
+        <div class="flex items-center space-x-4">
+         <div class="text-2xl">
+          🌤️
+         </div>
+         <div>
+          <h3 class="font-semibold text-gray-800">Live Weather Updates</h3>
+          <p class="text-sm text-gray-600">Get current weather for your area</p>
+         </div>
+        </div>
+       </div><button id="useCurrentLocationBtn" class="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-bold py-4 px-6 rounded-xl transition duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl"> <span class="flex items-center justify-center">
+         <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+         </svg> Allow Location Access </span> </button>
+       <p class="text-xs text-gray-500 text-center">Your location data is used only to find nearby places and is not stored or shared.</p>
+      </div>
+     </div>
+    </div>
+   </div><!-- Categories Page -->
+   <div id="categoriesPage" class="hidden fade-in">
+    <div class="min-h-full p-4 bg-gradient-to-br from-gray-50 to-blue-50">
+     <div class="max-w-6xl mx-auto"><!-- Header Section with Weather -->
+      <div class="bg-white rounded-3xl shadow-2xl p-8 mb-8 border border-gray-100">
+       <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center space-y-6 lg:space-y-0">
+        <div class="flex-1">
+         <h2 class="text-3xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent mb-2">Welcome, <span id="userName"></span>!</h2>
+         <div class="flex items-center space-x-2 text-gray-600 mb-4">
+          <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+          </svg><span id="currentLocation" class="font-medium"></span> <span class="text-sm text-gray-500">• Within 100km radius</span>
+         </div><button id="changeLocationBtn" class="bg-gradient-to-r from-blue-100 to-indigo-100 hover:from-blue-200 hover:to-indigo-200 text-blue-700 px-6 py-3 rounded-xl transition duration-200 font-medium">
+          <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+          </svg> Update Location </button>
+        </div><!-- Weather Widget -->
+        <div class="weather-gradient text-white p-6 rounded-2xl shadow-lg min-w-80">
+         <div class="flex items-center justify-between mb-4">
+          <div>
+           <h3 class="text-lg font-semibold">Current Weather</h3>
+           <p class="text-blue-100 text-sm" id="weatherLocation">Your Location</p>
+          </div>
+          <div class="text-4xl" id="weatherIcon">
+           🌤️
+          </div>
+         </div>
+         <div class="flex items-center justify-between">
+          <div>
+           <div class="text-3xl font-bold" id="temperature">
+            28°C
+           </div>
+           <div class="text-blue-100 text-sm" id="weatherCondition">
+            Partly Cloudy
+           </div>
+          </div>
+          <div class="text-right text-sm text-blue-100">
+           <div>
+            Humidity: <span id="humidity">65%</span>
+           </div>
+           <div>
+            Wind: <span id="windSpeed">12 km/h</span>
+           </div>
+           <div class="text-xs mt-1" id="lastUpdated">
+            Updated now
+           </div>
+          </div>
+         </div>
+        </div>
+       </div>
+      </div><!-- Categories Grid -->
+      <div class="bg-white rounded-3xl shadow-2xl p-8 border border-gray-100">
+       <div class="flex items-center justify-between mb-8">
+        <h3 class="text-2xl font-bold bg-gradient-to-r from-gray-800 to-gray-600 bg-clip-text text-transparent">What are you looking for?</h3>
+        <div class="text-sm text-gray-500"><span id="placesCount">9</span> categories available
+        </div>
+       </div>
+       <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-6">
+        <div class="category-card bg-gradient-to-br from-purple-100 to-purple-200 p-8 rounded-2xl cursor-pointer shadow-lg hover:shadow-xl" data-category="malls">
+         <div class="text-4xl mb-4">
+          🛍️
+         </div>
+         <h4 class="font-bold text-gray-800 text-lg">Shopping Malls</h4>
+         <p class="text-sm text-gray-600 mt-2">Find nearby shopping centers</p>
+        </div>
+        <div class="category-card bg-gradient-to-br from-red-100 to-red-200 p-8 rounded-2xl cursor-pointer shadow-lg hover:shadow-xl" data-category="movies">
+         <div class="text-4xl mb-4">
+          🎬
+         </div>
+         <h4 class="font-bold text-gray-800 text-lg">Movie Theaters</h4>
+         <p class="text-sm text-gray-600 mt-2">Discover cinema halls</p>
+        </div>
+        <div class="category-card bg-gradient-to-br from-yellow-100 to-yellow-200 p-8 rounded-2xl cursor-pointer shadow-lg hover:shadow-xl" data-category="temples">
+         <div class="text-4xl mb-4">
+          🛕
+         </div>
+         <h4 class="font-bold text-gray-800 text-lg">Temples</h4>
+         <p class="text-sm text-gray-600 mt-2">Sacred places nearby</p>
+        </div>
+        <div class="category-card bg-gradient-to-br from-green-100 to-green-200 p-8 rounded-2xl cursor-pointer shadow-lg hover:shadow-xl" data-category="tourist">
+         <div class="text-4xl mb-4">
+          🏛️
+         </div>
+         <h4 class="font-bold text-gray-800 text-lg">Tourist Places</h4>
+         <p class="text-sm text-gray-600 mt-2">Explore attractions</p>
+        </div>
+        <div class="category-card bg-gradient-to-br from-blue-100 to-blue-200 p-8 rounded-2xl cursor-pointer shadow-lg hover:shadow-xl" data-category="resorts">
+         <div class="text-4xl mb-4">
+          🏖️
+         </div>
+         <h4 class="font-bold text-gray-800 text-lg">Resorts</h4>
+         <p class="text-sm text-gray-600 mt-2">Luxury accommodations</p>
+        </div>
+        <div class="category-card bg-gradient-to-br from-orange-100 to-orange-200 p-8 rounded-2xl cursor-pointer shadow-lg hover:shadow-xl" data-category="restaurants">
+         <div class="text-4xl mb-4">
+          🍽️
+         </div>
+         <h4 class="font-bold text-gray-800 text-lg">Restaurants</h4>
+         <p class="text-sm text-gray-600 mt-2">Dining experiences</p>
+        </div>
+        <div class="category-card bg-gradient-to-br from-indigo-100 to-indigo-200 p-8 rounded-2xl cursor-pointer shadow-lg hover:shadow-xl" data-category="transport">
+         <div class="text-4xl mb-4">
+          🚌
+         </div>
+         <h4 class="font-bold text-gray-800 text-lg">Transport</h4>
+         <p class="text-sm text-gray-600 mt-2">Travel connections</p>
+        </div>
+        <div class="category-card bg-gradient-to-br from-pink-100 to-pink-200 p-8 rounded-2xl cursor-pointer shadow-lg hover:shadow-xl" data-category="hospitals">
+         <div class="text-4xl mb-4">
+          🏥
+         </div>
+         <h4 class="font-bold text-gray-800 text-lg">Hospitals</h4>
+         <p class="text-sm text-gray-600 mt-2">Healthcare facilities</p>
+        </div>
+        <div class="category-card bg-gradient-to-br from-teal-100 to-teal-200 p-8 rounded-2xl cursor-pointer shadow-lg hover:shadow-xl" data-category="traffic">
+         <div class="text-4xl mb-4">
+          🚦
+         </div>
+         <h4 class="font-bold text-gray-800 text-lg">Traffic Sensors</h4>
+         <p class="text-sm text-gray-600 mt-2">Live traffic updates</p>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div><!-- Places List Page -->
+   <div id="placesPage" class="hidden fade-in">
+    <div class="min-h-full p-4 bg-gradient-to-br from-gray-50 to-blue-50">
+     <div class="max-w-6xl mx-auto">
+      <div class="bg-white rounded-3xl shadow-2xl p-8 mb-8 border border-gray-100">
+       <div class="flex justify-between items-center">
+        <div><button id="backToCategoriesBtn" class="text-blue-600 hover:text-blue-800 mb-4 flex items-center font-medium">
+          <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+          </svg> Back to Categories </button>
+         <h2 class="text-3xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent"><span id="categoryTitle"></span></h2>
+         <p class="text-gray-600 mt-2">Within 100km of <span id="locationTitle" class="font-medium"></span></p>
+        </div>
+       </div>
+      </div>
+      <div class="bg-white rounded-3xl shadow-2xl p-8 border border-gray-100">
+       <div id="placesList" class="space-y-6"><!-- Places will be populated here -->
+       </div>
+      </div>
+     </div>
+    </div>
+   </div><!-- Loading Overlay -->
+   <div id="loadingOverlay" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-2xl p-8 text-center shadow-2xl">
+     <div class="animate-spin rounded-full h-16 w-16 border-b-4 border-blue-600 mx-auto mb-6"></div>
+     <p class="text-gray-600 text-lg font-medium">Loading...</p>
+    </div>
+   </div>
+  </div>
+  <script>
+        // Configuration and state
+        let currentUser = null;
+        let currentLocation = '';
+        let userLatitude = null;
+        let userLongitude = null;
+        let generatedOtp = '';
+        
+        // Location-based places data (will be updated based on user's actual location)
+        let placesData = {
+            malls: [
+                { name: "Phoenix MarketCity", address: "Kurla West, Mumbai", rating: 4.5, distance: "2.3 km", lat: 19.0896, lon: 72.9081 },
+                { name: "Select City Walk", address: "Saket, New Delhi", rating: 4.2, distance: "5.1 km", lat: 28.5245, lon: 77.2066 },
+                { name: "Forum Mall", address: "Koramangala, Bangalore", rating: 4.7, distance: "8.9 km", lat: 12.9352, lon: 77.6245 },
+                { name: "Express Avenue", address: "Royapettah, Chennai", rating: 4.1, distance: "12.4 km", lat: 13.0569, lon: 80.2570 },
+                { name: "Inorbit Mall", address: "Malad West, Mumbai", rating: 4.3, distance: "15.2 km", lat: 19.1760, lon: 72.8347 },
+                { name: "DLF Mall of India", address: "Sector 18, Noida", rating: 4.4, distance: "18.7 km", lat: 28.5706, lon: 77.3272 },
+                { name: "VR Mall", address: "Whitefield, Bangalore", rating: 4.6, distance: "22.1 km", lat: 12.9698, lon: 77.7500 },
+                { name: "Ambience Mall", address: "Gurgaon, Haryana", rating: 4.3, distance: "25.8 km", lat: 28.5021, lon: 77.0460 },
+                { name: "Palladium Mall", address: "Lower Parel, Mumbai", rating: 4.4, distance: "28.3 km", lat: 19.0144, lon: 72.8317 },
+                { name: "Phoenix Mills", address: "Lower Parel, Mumbai", rating: 4.2, distance: "31.7 km", lat: 19.0130, lon: 72.8302 }
+            ],
+            movies: [
+                { name: "PVR Cinemas", address: "Andheri West, Mumbai", rating: 4.6, distance: "1.8 km", lat: 19.1136, lon: 72.8697 },
+                { name: "INOX Multiplex", address: "Connaught Place, Delhi", rating: 4.8, distance: "3.2 km", lat: 28.6315, lon: 77.2167 },
+                { name: "Cinepolis", address: "Whitefield, Bangalore", rating: 4.3, distance: "6.7 km", lat: 12.9698, lon: 77.7500 },
+                { name: "Sathyam Cinemas", address: "Royapettah, Chennai", rating: 4.4, distance: "9.1 km", lat: 13.0569, lon: 80.2570 },
+                { name: "Carnival Cinemas", address: "Bandra West, Mumbai", rating: 4.2, distance: "11.5 km", lat: 19.0596, lon: 72.8295 },
+                { name: "Fun Republic", address: "Andheri West, Mumbai", rating: 4.1, distance: "14.3 km", lat: 19.1197, lon: 72.8464 },
+                { name: "BookMyShow IMAX", address: "Wadala, Mumbai", rating: 4.7, distance: "17.2 km", lat: 19.0176, lon: 72.8562 },
+                { name: "PVR Director's Cut", address: "Vasant Kunj, Delhi", rating: 4.5, distance: "20.8 km", lat: 28.5245, lon: 77.1592 },
+                { name: "Miraj Cinemas", address: "Borivali West, Mumbai", rating: 4.0, distance: "24.1 km", lat: 19.2307, lon: 72.8567 },
+                { name: "AGS Cinemas", address: "T. Nagar, Chennai", rating: 4.3, distance: "30.9 km", lat: 13.0418, lon: 80.2341 }
+            ],
+            temples: [
+                { name: "Siddhivinayak Temple", address: "Prabhadevi, Mumbai", rating: 4.9, distance: "4.2 km", lat: 19.0170, lon: 72.8310 },
+                { name: "Lotus Temple", address: "Kalkaji, New Delhi", rating: 4.7, distance: "7.8 km", lat: 28.5535, lon: 77.2588 },
+                { name: "ISKCON Temple", address: "Rajajinagar, Bangalore", rating: 4.8, distance: "15.3 km", lat: 12.9886, lon: 77.5553 },
+                { name: "Kapaleeshwarar Temple", address: "Mylapore, Chennai", rating: 4.6, distance: "11.2 km", lat: 13.0339, lon: 80.2619 },
+                { name: "Mahalakshmi Temple", address: "Mahalakshmi, Mumbai", rating: 4.5, distance: "8.9 km", lat: 18.9822, lon: 72.8081 },
+                { name: "Akshardham Temple", address: "Pandav Nagar, Delhi", rating: 4.8, distance: "22.1 km", lat: 28.6127, lon: 77.2773 },
+                { name: "Birla Mandir", address: "Mandir Marg, Delhi", rating: 4.4, distance: "12.5 km", lat: 28.6358, lon: 77.2085 },
+                { name: "Bull Temple", address: "Basavanagudi, Bangalore", rating: 4.3, distance: "18.7 km", lat: 12.9434, lon: 77.5698 },
+                { name: "Parthasarathy Temple", address: "Triplicane, Chennai", rating: 4.5, distance: "14.2 km", lat: 13.0569, lon: 80.2707 },
+                { name: "Mumbadevi Temple", address: "Bhuleshwar, Mumbai", rating: 4.2, distance: "6.8 km", lat: 18.9467, lon: 72.8342 }
+            ],
+            tourist: [
+                { name: "Gateway of India", address: "Colaba, Mumbai", rating: 4.5, distance: "3.4 km", lat: 18.9220, lon: 72.8347 },
+                { name: "Red Fort", address: "Chandni Chowk, Delhi", rating: 4.7, distance: "8.9 km", lat: 28.6562, lon: 77.2410 },
+                { name: "Lalbagh Botanical Garden", address: "Basavanagudi, Bangalore", rating: 4.6, distance: "12.1 km", lat: 12.9507, lon: 77.5848 },
+                { name: "Marina Beach", address: "Triplicane, Chennai", rating: 4.4, distance: "5.7 km", lat: 13.0487, lon: 80.2824 },
+                { name: "Elephanta Caves", address: "Elephanta Island, Mumbai", rating: 4.3, distance: "25.6 km", lat: 18.9633, lon: 72.9315 },
+                { name: "India Gate", address: "Rajpath, New Delhi", rating: 4.6, distance: "12.8 km", lat: 28.6129, lon: 77.2295 },
+                { name: "Cubbon Park", address: "Kasturba Road, Bangalore", rating: 4.2, distance: "9.5 km", lat: 12.9762, lon: 77.5993 },
+                { name: "Fort St. George", address: "George Town, Chennai", rating: 4.1, distance: "7.3 km", lat: 13.0827, lon: 80.2707 },
+                { name: "Hanging Gardens", address: "Malabar Hill, Mumbai", rating: 4.0, distance: "11.2 km", lat: 18.9561, lon: 72.8081 },
+                { name: "Qutub Minar", address: "Mehrauli, New Delhi", rating: 4.5, distance: "16.8 km", lat: 28.5245, lon: 77.1855 }
+            ],
+            resorts: [
+                { name: "The Leela Mumbai", address: "Andheri East, Mumbai", rating: 4.8, distance: "25.3 km", lat: 19.1136, lon: 72.8697 },
+                { name: "The Oberoi New Delhi", address: "Golf Links, Delhi", rating: 4.6, distance: "35.7 km", lat: 28.6315, lon: 77.2167 },
+                { name: "Taj West End", address: "Race Course Road, Bangalore", rating: 4.7, distance: "28.9 km", lat: 12.9698, lon: 77.7500 },
+                { name: "ITC Grand Chola", address: "Guindy, Chennai", rating: 4.5, distance: "42.1 km", lat: 13.0569, lon: 80.2570 },
+                { name: "JW Marriott Mumbai", address: "Juhu, Mumbai", rating: 4.6, distance: "31.2 km", lat: 19.0968, lon: 72.8260 },
+                { name: "The Imperial", address: "Janpath, New Delhi", rating: 4.7, distance: "38.5 km", lat: 28.6139, lon: 77.2090 },
+                { name: "ITC Windsor", address: "Golf Course Road, Bangalore", rating: 4.4, distance: "22.8 km", lat: 12.9716, lon: 77.5946 },
+                { name: "The Park Chennai", address: "Nungambakkam, Chennai", rating: 4.3, distance: "18.5 km", lat: 13.0569, lon: 80.2570 },
+                { name: "Trident Nariman Point", address: "Nariman Point, Mumbai", rating: 4.5, distance: "14.7 km", lat: 18.9220, lon: 72.8347 },
+                { name: "Hyatt Regency Delhi", address: "Bhikaji Cama Place, Delhi", rating: 4.2, distance: "26.3 km", lat: 28.5918, lon: 77.2273 }
+            ],
+            restaurants: [
+                { name: "Trishna Restaurant", address: "Fort, Mumbai", rating: 4.6, distance: "1.2 km", lat: 18.9220, lon: 72.8347 },
+                { name: "Indian Accent", address: "Lodhi Road, New Delhi", rating: 4.4, distance: "3.8 km", lat: 28.5918, lon: 77.2273 },
+                { name: "Karavalli", address: "Residency Road, Bangalore", rating: 4.7, distance: "6.2 km", lat: 12.9716, lon: 77.5946 },
+                { name: "Dakshin Restaurant", address: "Adyar, Chennai", rating: 4.3, distance: "4.9 km", lat: 13.0067, lon: 80.2206 },
+                { name: "Wasabi by Morimoto", address: "Lower Parel, Mumbai", rating: 4.5, distance: "7.8 km", lat: 19.0144, lon: 72.8317 },
+                { name: "Bukhara", address: "Chanakyapuri, New Delhi", rating: 4.8, distance: "11.3 km", lat: 28.5984, lon: 77.1892 },
+                { name: "Koshy's Restaurant", address: "St. Mark's Road, Bangalore", rating: 4.1, distance: "8.5 km", lat: 12.9716, lon: 77.5946 },
+                { name: "Annalakshmi Restaurant", address: "Express Avenue, Chennai", rating: 4.2, distance: "12.4 km", lat: 13.0569, lon: 80.2570 },
+                { name: "Toit", address: "Indiranagar, Bangalore", rating: 4.4, distance: "21.7 km", lat: 12.9719, lon: 77.6412 },
+                { name: "The Table", address: "Colaba, Mumbai", rating: 4.6, distance: "25.1 km", lat: 18.9220, lon: 72.8347 }
+            ],
+            transport: [
+                { name: "Chhatrapati Shivaji Terminus", address: "Fort, Mumbai", rating: 4.2, distance: "2.1 km", lat: 18.9398, lon: 72.8355 },
+                { name: "New Delhi Railway Station", address: "Paharganj, Delhi", rating: 4.5, distance: "1.8 km", lat: 28.6431, lon: 77.2197 },
+                { name: "Kempegowda Bus Station", address: "Majestic, Bangalore", rating: 4.3, distance: "18.7 km", lat: 12.9762, lon: 77.5993 },
+                { name: "Chennai Central", address: "George Town, Chennai", rating: 4.1, distance: "0.8 km", lat: 13.0827, lon: 80.2707 },
+                { name: "Mumbai Airport", address: "Andheri East, Mumbai", rating: 4.0, distance: "22.4 km", lat: 19.0896, lon: 72.8656 },
+                { name: "IGI Airport", address: "Dwarka, New Delhi", rating: 4.2, distance: "28.9 km", lat: 28.5562, lon: 77.1000 },
+                { name: "Bangalore City Railway Station", address: "Majestic, Bangalore", rating: 4.0, distance: "32.1 km", lat: 12.9762, lon: 77.5993 },
+                { name: "Chennai Airport", address: "Tirusulam, Chennai", rating: 3.9, distance: "15.2 km", lat: 12.9941, lon: 80.1709 },
+                { name: "Dadar Railway Station", address: "Dadar West, Mumbai", rating: 3.8, distance: "8.7 km", lat: 19.0178, lon: 72.8478 },
+                { name: "Rajiv Chowk Metro Station", address: "Connaught Place, Delhi", rating: 4.1, distance: "5.3 km", lat: 28.6315, lon: 77.2167 }
+            ],
+            hospitals: [
+                { name: "Kokilaben Dhirubhai Ambani Hospital", address: "Andheri West, Mumbai", rating: 4.7, distance: "3.5 km", lat: 19.1136, lon: 72.8697 },
+                { name: "All India Institute of Medical Sciences", address: "Ansari Nagar, New Delhi", rating: 4.8, distance: "7.2 km", lat: 28.5672, lon: 77.2100 },
+                { name: "Manipal Hospital", address: "HAL Airport Road, Bangalore", rating: 4.6, distance: "9.8 km", lat: 12.9698, lon: 77.7500 },
+                { name: "Apollo Hospital", address: "Greams Lane, Chennai", rating: 4.5, distance: "6.4 km", lat: 13.0569, lon: 80.2570 },
+                { name: "Lilavati Hospital", address: "Bandra West, Mumbai", rating: 4.4, distance: "12.1 km", lat: 19.0596, lon: 72.8295 },
+                { name: "Fortis Hospital", address: "Shalimar Bagh, Delhi", rating: 4.3, distance: "15.7 km", lat: 28.7196, lon: 77.1636 },
+                { name: "Narayana Health", address: "Bommasandra, Bangalore", rating: 4.4, distance: "22.8 km", lat: 12.8456, lon: 77.6603 },
+                { name: "Sankara Nethralaya", address: "Nungambakkam, Chennai", rating: 4.2, distance: "11.5 km", lat: 13.0569, lon: 80.2570 },
+                { name: "Tata Memorial Hospital", address: "Parel, Mumbai", rating: 4.6, distance: "26.1 km", lat: 19.0144, lon: 72.8317 },
+                { name: "Max Super Speciality Hospital", address: "Saket, New Delhi", rating: 4.5, distance: "19.3 km", lat: 28.5245, lon: 77.2066 }
+            ],
+            traffic: [
+                { name: "Bandra-Worli Sea Link Traffic Monitor", address: "Bandra West, Mumbai", rating: 4.3, distance: "5.2 km", lat: 19.0596, lon: 72.8295 },
+                { name: "ITO Traffic Junction Sensor", address: "ITO, New Delhi", rating: 4.1, distance: "2.8 km", lat: 28.6315, lon: 77.2167 },
+                { name: "Silk Board Junction Monitor", address: "BTM Layout, Bangalore", rating: 4.2, distance: "11.3 km", lat: 12.9352, lon: 77.6245 },
+                { name: "Anna Salai Traffic Sensor", address: "Mount Road, Chennai", rating: 4.0, distance: "4.7 km", lat: 13.0569, lon: 80.2570 },
+                { name: "Eastern Express Highway Monitor", address: "Chembur, Mumbai", rating: 4.1, distance: "8.9 km", lat: 19.0596, lon: 72.8977 },
+                { name: "Ring Road Traffic Sensor", address: "Lajpat Nagar, Delhi", rating: 3.9, distance: "13.2 km", lat: 28.5677, lon: 77.2431 },
+                { name: "Outer Ring Road Monitor", address: "Marathahalli, Bangalore", rating: 4.0, distance: "16.7 km", lat: 12.9591, lon: 77.6974 },
+                { name: "GST Road Traffic Junction", address: "Guindy, Chennai", rating: 3.8, distance: "18.4 km", lat: 13.0067, lon: 80.2206 },
+                { name: "Western Express Highway Monitor", address: "Goregaon, Mumbai", rating: 4.2, distance: "23.8 km", lat: 19.1663, lon: 72.8526 },
+                { name: "DND Flyway Traffic Sensor", address: "Noida, Uttar Pradesh", rating: 3.8, distance: "20.1 km", lat: 28.5355, lon: 77.3910 }
+            ]
+        };
+
+        // Weather data simulation
+        const weatherConditions = [
+            { icon: "☀️", condition: "Sunny", temp: 32 },
+            { icon: "🌤️", condition: "Partly Cloudy", temp: 28 },
+            { icon: "☁️", condition: "Cloudy", temp: 25 },
+            { icon: "🌦️", condition: "Light Rain", temp: 22 },
+            { icon: "🌧️", condition: "Rainy", temp: 20 },
+            { icon: "⛈️", condition: "Thunderstorm", temp: 24 }
+        ];
+
+        // Data SDK handler
+        const dataHandler = {
+            onDataChanged(data) {
+                console.log('Data updated:', data);
+            }
+        };
+
+        // Element SDK configuration
+        const defaultConfig = {
+            app_title: "Smart City Traveller",
+            welcome_message: "Discover amazing places around you",
+            otp_message: "Enter the 6-digit code sent to your phone"
+        };
+
+        async function onConfigChange(config) {
+            const appTitle = config.app_title || defaultConfig.app_title;
+            const welcomeMessage = config.welcome_message || defaultConfig.welcome_message;
+            const otpMessage = config.otp_message || defaultConfig.otp_message;
+
+            document.getElementById('appTitle').textContent = appTitle;
+            document.getElementById('welcomeMessage').textContent = welcomeMessage;
+            document.getElementById('otpMessage').textContent = otpMessage;
+        }
+
+        function mapToCapabilities(config) {
+            return {
+                recolorables: [],
+                borderables: [],
+                fontEditable: undefined,
+                fontSizeable: undefined
+            };
+        }
+
+        function mapToEditPanelValues(config) {
+            return new Map([
+                ["app_title", config.app_title || defaultConfig.app_title],
+                ["welcome_message", config.welcome_message || defaultConfig.welcome_message],
+                ["otp_message", config.otp_message || defaultConfig.otp_message]
+            ]);
+        }
+
+        // Utility functions
+        function showPage(pageId) {
+            document.querySelectorAll('#app > div').forEach(page => {
+                page.classList.add('hidden');
+            });
+            document.getElementById(pageId).classList.remove('hidden');
+        }
+
+        function showLoading() {
+            document.getElementById('loadingOverlay').classList.remove('hidden');
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingOverlay').classList.add('hidden');
+        }
+
+        function generateOtp() {
+            return Math.floor(100000 + Math.random() * 900000).toString();
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `fixed top-4 right-4 p-4 rounded-xl text-white z-50 shadow-lg ${type === 'success' ? 'bg-green-500' : 'bg-red-500'}`;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        // Calculate distance between two coordinates
+        function calculateDistance(lat1, lon1, lat2, lon2) {
+            const R = 6371; // Radius of the Earth in kilometers
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                    Math.sin(dLon/2) * Math.sin(dLon/2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+            const distance = R * c;
+            return distance;
+        }
+
+        // Get location name from coordinates using reverse geocoding
+        async function getLocationName(lat, lon) {
+            try {
+                // Try to use a free reverse geocoding service
+                const response = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`);
+                const data = await response.json();
+                
+                if (data.city && data.countryName) {
+                    return `${data.city}, ${data.countryName}`;
+                } else if (data.locality && data.countryName) {
+                    return `${data.locality}, ${data.countryName}`;
+                }
+            } catch (error) {
+                console.log('Reverse geocoding failed, using fallback');
+            }
+            
+            // Fallback to closest major city
+            const cities = [
+                { name: "Mumbai, India", lat: 19.0760, lon: 72.8777 },
+                { name: "New Delhi, India", lat: 28.6139, lon: 77.2090 },
+                { name: "Bangalore, India", lat: 12.9716, lon: 77.5946 },
+                { name: "Chennai, India", lat: 13.0827, lon: 80.2707 },
+                { name: "Kolkata, India", lat: 22.5726, lon: 88.3639 },
+                { name: "Hyderabad, India", lat: 17.3850, lon: 78.4867 },
+                { name: "Pune, India", lat: 18.5204, lon: 73.8567 },
+                { name: "Ahmedabad, India", lat: 23.0225, lon: 72.5714 },
+                { name: "Jaipur, India", lat: 26.9124, lon: 75.7873 },
+                { name: "Lucknow, India", lat: 26.8467, lon: 80.9462 }
+            ];
+
+            let closestCity = cities[0];
+            let minDistance = calculateDistance(lat, lon, cities[0].lat, cities[0].lon);
+
+            for (let city of cities) {
+                const distance = calculateDistance(lat, lon, city.lat, city.lon);
+                if (distance < minDistance) {
+                    minDistance = distance;
+                    closestCity = city;
+                }
+            }
+
+            return closestCity.name;
+        }
+
+        // Update weather data with location-based simulation
+        async function updateWeatherData(lat, lon) {
+            try {
+                // Try to get real weather data (this is a demo, so we'll simulate based on location)
+                // In a real app, you would use an API like OpenWeatherMap
+                
+                // Simulate weather based on geographic location and season
+                let weatherData;
+                const currentMonth = new Date().getMonth(); // 0-11
+                const isWinter = currentMonth >= 11 || currentMonth <= 2;
+                const isMonsoon = currentMonth >= 5 && currentMonth <= 9;
+                
+                // Simulate weather based on latitude (climate zones)
+                if (lat > 30) { // Northern regions
+                    if (isWinter) {
+                        weatherData = { icon: "❄️", condition: "Cold", temp: Math.floor(Math.random() * 10) + 5 };
+                    } else if (isMonsoon) {
+                        weatherData = { icon: "🌧️", condition: "Rainy", temp: Math.floor(Math.random() * 8) + 22 };
+                    } else {
+                        weatherData = { icon: "☀️", condition: "Sunny", temp: Math.floor(Math.random() * 12) + 28 };
+                    }
+                } else if (lat > 20) { // Central regions
+                    if (isMonsoon) {
+                        weatherData = { icon: "⛈️", condition: "Thunderstorm", temp: Math.floor(Math.random() * 6) + 24 };
+                    } else {
+                        weatherData = { icon: "🌤️", condition: "Partly Cloudy", temp: Math.floor(Math.random() * 10) + 26 };
+                    }
+                } else { // Southern regions
+                    if (isMonsoon) {
+                        weatherData = { icon: "🌦️", condition: "Light Rain", temp: Math.floor(Math.random() * 5) + 23 };
+                    } else {
+                        weatherData = { icon: "☀️", condition: "Hot", temp: Math.floor(Math.random() * 8) + 30 };
+                    }
+                }
+                
+                const humidity = Math.floor(Math.random() * 30) + 50; // 50-80%
+                const windSpeed = Math.floor(Math.random() * 15) + 8; // 8-23 km/h
+                
+                document.getElementById('weatherIcon').textContent = weatherData.icon;
+                document.getElementById('temperature').textContent = `${weatherData.temp}°C`;
+                document.getElementById('weatherCondition').textContent = weatherData.condition;
+                document.getElementById('humidity').textContent = `${humidity}%`;
+                document.getElementById('windSpeed').textContent = `${windSpeed} km/h`;
+                document.getElementById('lastUpdated').textContent = 'Updated now';
+                
+            } catch (error) {
+                // Fallback to random weather
+                const randomWeather = weatherConditions[Math.floor(Math.random() * weatherConditions.length)];
+                const humidity = Math.floor(Math.random() * 40) + 40;
+                const windSpeed = Math.floor(Math.random() * 20) + 5;
+
+                document.getElementById('weatherIcon').textContent = randomWeather.icon;
+                document.getElementById('temperature').textContent = `${randomWeather.temp}°C`;
+                document.getElementById('weatherCondition').textContent = randomWeather.condition;
+                document.getElementById('humidity').textContent = `${humidity}%`;
+                document.getElementById('windSpeed').textContent = `${windSpeed} km/h`;
+                document.getElementById('lastUpdated').textContent = 'Updated now';
+            }
+        }
+
+        // Update places data based on user location
+        function updatePlacesForLocation(lat, lon) {
+            Object.keys(placesData).forEach(category => {
+                placesData[category] = placesData[category].map(place => {
+                    const distance = calculateDistance(lat, lon, place.lat, place.lon);
+                    return {
+                        ...place,
+                        distance: `${distance.toFixed(1)} km`
+                    };
+                }).filter(place => {
+                    const distance = parseFloat(place.distance);
+                    return distance <= 100; // Only show places within 100km
+                }).sort((a, b) => {
+                    return parseFloat(a.distance) - parseFloat(b.distance);
+                });
+            });
+        }
+
+        // Event handlers
+        document.getElementById('registrationForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('name').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            
+            if (!name || !phone) {
+                showToast('Please fill in all fields', 'error');
+                return;
+            }
+            
+            showLoading();
+            
+            generatedOtp = generateOtp();
+            console.log('Generated OTP:', generatedOtp);
+            
+            currentUser = { name, phone };
+            
+            setTimeout(() => {
+                hideLoading();
+                document.getElementById('phoneDisplay').textContent = phone;
+                showPage('otpPage');
+                showToast(`OTP sent to ${phone} (Demo OTP: ${generatedOtp})`);
+            }, 2000);
+        });
+
+        document.getElementById('otpForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const enteredOtp = document.getElementById('otp').value.trim();
+            
+            if (enteredOtp !== generatedOtp) {
+                showToast('Invalid OTP. Please try again.', 'error');
+                return;
+            }
+            
+            showLoading();
+            
+            if (window.dataSdk) {
+                try {
+                    const result = await window.dataSdk.create({
+                        user_id: Date.now().toString(),
+                        name: currentUser.name,
+                        phone: currentUser.phone,
+                        current_location: '',
+                        latitude: 0,
+                        longitude: 0,
+                        verified: true,
+                        created_at: new Date().toISOString()
+                    });
+                    
+                    setTimeout(() => {
+                        hideLoading();
+                        if (result.isOk) {
+                            showPage('locationPage');
+                            showToast('Phone verified successfully!');
+                        } else {
+                            showToast('Error saving user data', 'error');
+                        }
+                    }, 1500);
+                } catch (error) {
+                    setTimeout(() => {
+                        hideLoading();
+                        showPage('locationPage');
+                        showToast('Phone verified successfully!');
+                    }, 1500);
+                }
+            } else {
+                setTimeout(() => {
+                    hideLoading();
+                    showPage('locationPage');
+                    showToast('Phone verified successfully!');
+                }, 1500);
+            }
+        });
+
+        document.getElementById('resendOtpBtn').addEventListener('click', () => {
+            generatedOtp = generateOtp();
+            console.log('New OTP:', generatedOtp);
+            showToast(`New OTP sent (Demo OTP: ${generatedOtp})`);
+        });
+
+        document.getElementById('useCurrentLocationBtn').addEventListener('click', () => {
+            if (navigator.geolocation) {
+                showLoading();
+                navigator.geolocation.getCurrentPosition(
+                    async (position) => {
+                        const lat = position.coords.latitude;
+                        const lon = position.coords.longitude;
+                        
+                        userLatitude = lat;
+                        userLongitude = lon;
+                        
+                        try {
+                            currentLocation = await getLocationName(lat, lon);
+                            await updateWeatherData(lat, lon);
+                            updatePlacesForLocation(lat, lon);
+                            
+                            hideLoading();
+                            document.getElementById('userName').textContent = currentUser.name;
+                            document.getElementById('currentLocation').textContent = currentLocation;
+                            document.getElementById('weatherLocation').textContent = currentLocation;
+                            showPage('categoriesPage');
+                            showToast('Location and weather updated successfully!');
+                        } catch (error) {
+                            hideLoading();
+                            currentLocation = 'Current Location';
+                            document.getElementById('userName').textContent = currentUser.name;
+                            document.getElementById('currentLocation').textContent = currentLocation;
+                            showPage('categoriesPage');
+                            showToast('Location detected successfully!');
+                        }
+                    },
+                    (error) => {
+                        hideLoading();
+                        showToast('Unable to detect location. Please enable location access in your browser.', 'error');
+                    },
+                    {
+                        enableHighAccuracy: true,
+                        timeout: 10000,
+                        maximumAge: 300000
+                    }
+                );
+            } else {
+                showToast('Geolocation not supported by your browser', 'error');
+            }
+        });
+
+        document.getElementById('changeLocationBtn').addEventListener('click', () => {
+            showPage('locationPage');
+        });
+
+        // Category selection
+        document.querySelectorAll('.category-card').forEach(card => {
+            card.addEventListener('click', () => {
+                const category = card.dataset.category;
+                const categoryName = card.querySelector('h4').textContent;
+                
+                document.getElementById('categoryTitle').textContent = categoryName;
+                document.getElementById('locationTitle').textContent = currentLocation;
+                
+                displayPlaces(category);
+                showPage('placesPage');
+            });
+        });
+
+        document.getElementById('backToCategoriesBtn').addEventListener('click', () => {
+            showPage('categoriesPage');
+        });
+
+        function displayPlaces(category) {
+            const placesList = document.getElementById('placesList');
+            const places = placesData[category] || [];
+            
+            if (places.length === 0) {
+                placesList.innerHTML = `
+                    <div class="text-center py-12">
+                        <div class="text-6xl mb-4">📍</div>
+                        <h3 class="text-xl font-semibold text-gray-800 mb-2">No places found</h3>
+                        <p class="text-gray-600">No ${category} found within 100km of your location.</p>
+                        <button onclick="document.getElementById('changeLocationBtn').click()" class="mt-4 bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg transition duration-200">
+                            Update Location
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+            
+            placesList.innerHTML = places.map(place => `
+                <div class="place-card bg-gradient-to-r from-gray-50 to-blue-50 p-6 rounded-2xl cursor-pointer hover:from-blue-50 hover:to-indigo-50 transition duration-300 shadow-lg hover:shadow-xl border border-gray-100" 
+                     data-place="${encodeURIComponent(place.name + ', ' + place.address)}">
+                    <div class="flex justify-between items-start">
+                        <div class="flex-1">
+                            <h4 class="font-bold text-gray-800 mb-2 text-lg">${place.name}</h4>
+                            <p class="text-gray-600 mb-3">${place.address}</p>
+                            <div class="flex items-center space-x-6">
+                                <span class="flex items-center text-yellow-500 font-medium">
+                                    <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                                    </svg>
+                                    ${place.rating}
+                                </span>
+                                <span class="flex items-center text-blue-600 font-medium">
+                                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                    </svg>
+                                    ${place.distance}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="text-3xl ml-4">
+                            <svg class="w-8 h-8 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            
+            // Add click handlers to place cards
+            document.querySelectorAll('.place-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    const placeQuery = card.dataset.place;
+                    const mapsUrl = `https://www.google.com/maps/search/${placeQuery}`;
+                    window.open(mapsUrl, '_blank', 'noopener,noreferrer');
+                });
+            });
+        }
+
+        // Initialize app
+        async function initApp() {
+            try {
+                if (window.dataSdk) {
+                    const initResult = await window.dataSdk.init(dataHandler);
+                    if (!initResult.isOk) {
+                        console.error('Failed to initialize Data SDK');
+                    }
+                }
+
+                if (window.elementSdk) {
+                    await window.elementSdk.init({
+                        defaultConfig,
+                        onConfigChange,
+                        mapToCapabilities,
+                        mapToEditPanelValues
+                    });
+                }
+            } catch (error) {
+                console.error('Initialization error:', error);
+            }
+        }
+
+        // Start the app
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'996bfb3866bc179c',t:'MTc2MTgzODUxNC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
